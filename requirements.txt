@@ -13,7 +13,7 @@ mutagen==1.47.0
 obs_websocket_py==1.0
 pydantic-core==2.46.4
 pydub==0.25.1
-pygame==2.6.1
+pygame-ce==2.5.8
 pymongo==4.17.0
 python-socketio[client]==5.16.2
 requests==2.33.1
