@@ -325,7 +325,7 @@ class MyComponent(commands.Component):
         self.start_time: datetime = datetime.now()
         self.lurkers: list[str] = []
         self.activate_tts: bool = True
-        self.tts_queue: list[str] = []
+        self.tts_queue: list[tuple[str, str]] = []
         self.alerts_queue: list[tuple[str, dict]] = []
         self.currently_playing_tts: bool = False
         self.message_sent: int = 0
@@ -744,12 +744,16 @@ class MyComponent(commands.Component):
 
                     obswebsockets_manager.set_source_visibility("Bots", "TTS Queue", True)
 
-            alert_message: tuple[str, dict] = self.alerts_queue.pop(0)
+            queue_message = self.tts_queue.pop(0)
             if obswebsockets_manager.connected:
                 obswebsockets_manager.set_text("TTS Queue", translation("functions.play_tts_queue.tts_queue").format(self.getTTSQueueLength()))
 
-            tts_message = alert_message[0]
-            socket_message = alert_message[1]
+            tts_message = queue_message[0]
+            user_id = queue_message[1]
+
+            preferences = self.db.getData("twitch_api", "chatter_preferences", {"user_id": user_id})[0]
+
+            print(preferences)
 
             # Send Twitch message to Azure to turn into cool audio
             tts_file = tts_manager.text_to_speech(tts_message, AZURE_TTS_VOICE)
@@ -1089,7 +1093,7 @@ class MyComponent(commands.Component):
 
         if play_audio:
 
-            self.tts_queue.append(twitchChatMessage) #Adding the TTS to the queue
+            self.tts_queue.append((twitchChatMessage, payload.chatter.id)) #Adding the TTS to the queue
             obswebsockets_manager.set_text("TTS Queue", translation("functions.play_tts_queue.tts_queue").format(self.getTTSQueueLength()))
 
             if not self.currently_playing_tts:
