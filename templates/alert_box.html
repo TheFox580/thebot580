@@ -47,6 +47,32 @@
               "114": "{{ url_for('static', filename='images/sub_badges/9.5_years.png') }}",
               "120": "{{ url_for('static', filename='images/sub_badges/10_years.png') }}",
             }
+            const sub_sounds = {
+              "1": "{{ url_for('static', filename='sounds/sub_sounds/1_month.wav') }}",
+              "2": "{{ url_for('static', filename='sounds/sub_sounds/2_months.wav') }}",
+              "3": "{{ url_for('static', filename='sounds/sub_sounds/3_months.wav') }}",
+              "6": "{{ url_for('static', filename='sounds/sub_sounds/6_months.wav') }}",
+              "9": "{{ url_for('static', filename='sounds/sub_sounds/9_months.wav') }}",
+              "12": "{{ url_for('static', filename='sounds/sub_sounds/1_year.wav') }}",
+              "18": "{{ url_for('static', filename='sounds/sub_sounds/1.5_years.wav') }}",
+              "24": "{{ url_for('static', filename='sounds/sub_sounds/2_years.wav') }}",
+              "30": "{{ url_for('static', filename='sounds/sub_sounds/2.5_years.wav') }}",
+              "36": "{{ url_for('static', filename='sounds/sub_sounds/3_years.wav') }}",
+              "42": "{{ url_for('static', filename='sounds/sub_sounds/3.5_years.wav') }}",
+              "48": "{{ url_for('static', filename='sounds/sub_sounds/4_years.wav') }}",
+              "54": "{{ url_for('static', filename='sounds/sub_sounds/4.5_years.wav') }}",
+              "60": "{{ url_for('static', filename='sounds/sub_sounds/5_years.wav') }}",
+              "66": "{{ url_for('static', filename='sounds/sub_sounds/5.5_years.wav') }}",
+              "72": "{{ url_for('static', filename='sounds/sub_sounds/6_years.wav') }}",
+              "78": "{{ url_for('static', filename='sounds/sub_sounds/6.5_years.wav') }}",
+              "84": "{{ url_for('static', filename='sounds/sub_sounds/7_years.wav') }}",
+              "90": "{{ url_for('static', filename='sounds/sub_sounds/7.5_years.wav') }}",
+              "96": "{{ url_for('static', filename='sounds/sub_sounds/8_years.wav') }}",
+              "102": "{{ url_for('static', filename='sounds/sub_sounds/8.5_years.wav') }}",
+              "108": "{{ url_for('static', filename='sounds/sub_sounds/9_years.wav') }}",
+              "114": "{{ url_for('static', filename='sounds/sub_sounds/9.5_years.wav') }}",
+              "120": "{{ url_for('static', filename='sounds/sub_sounds/10_years.wav') }}",
+            }
 
             function getSubBadge(sub_month){
               let previous_possible_sub_month = "0";
@@ -61,6 +87,21 @@
               }
 
               return sub_badges[previous_possible_sub_month];
+            }
+
+            function getSubSound(sub_month){
+              let previous_possible_sub_month = "0";
+
+              for (const possible_sub_month of Object.keys(sub_sounds)){
+
+                if (sub_month === parseInt(possible_sub_month)) return sub_sounds[possible_sub_month];
+                else if (sub_month < parseInt(possible_sub_month)) return sub_sounds[previous_possible_sub_month];
+
+                previous_possible_sub_month = possible_sub_month;
+
+              }
+
+              return sub_sounds[previous_possible_sub_month];
             }
 
             const alertImage = {
@@ -140,11 +181,14 @@
                     alert_box_text.textContent = "";
                     alert_box_chat_message.textContent = "";
                     alert_box_main.dataset.id = ""
+                    isAlertPlaying = false;
                 }
 
                 function triggerAlert(alert) {
 
                     resetAlert(true, null);
+
+                    isAlertPlaying = true;
 
                     console.log(lang_alerts.console.now_playing + alert.type);
                     console.log(alert);
@@ -189,6 +233,10 @@
                         alert_box_text.appendChild(
                             document.createTextNode(lang_alert_type.post_sub),
                         );
+
+                        const audio = new Audio(getSubSound(1));
+                        audio.play();
+
                     } else if (alert.type === "resub") {
                         alert_box_img.src = getSubBadge(alert.amount);
 
@@ -221,6 +269,10 @@
                         alert_box_text.appendChild(
                             document.createTextNode(lang_alert_type.post_sub),
                         );
+
+                        const audio = new Audio(getSubSound(alert.amount));
+                        audio.play();
+
                     } else if (alert.type === "gift_sub") {
                         alert_box_text.appendChild(
                             document.createTextNode(lang_alert_type.pre_user),
@@ -501,10 +553,15 @@
                         );
                     }
 
-                    const time_for_alerts = alert.time_to_live ? alert.time_to_live : 5 // Make the alert at least as long as the TTS message if there's one, otherwise 5s
+                    const time_for_alerts = alert.time_to_live ? alert.time_to_live : 8 // Make the alert at least as long as the TTS message if there's one, otherwise 8s
 
                     setTimeout(() => {
+                      if (alert_queue.length > 0){
+                        const alert = alert_queue.shift();
+                        triggerAlert(alert);
+                      } else {
                         resetAlert(false, alert.id);
+                      }
                     }, time_for_alerts * 1000);
                 }
 
@@ -518,7 +575,8 @@
                     console.log(lang_alerts.console.got_message);
                     console.log(msg);
 
-                    triggerAlert(msg);
+                    if (alert_queue.length == 0 && !isAlertPlaying) triggerAlert(msg);
+                    else alert_queue.push(msg);
                 });
             });
         </script>
