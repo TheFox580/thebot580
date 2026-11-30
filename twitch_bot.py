@@ -1004,7 +1004,7 @@ class MyComponent(commands.Component):
 
                     db_preferences.pop("_id")
 
-                    for key in db_preferences.keys():
+                    for key in db_preferences:
                         preferences[key] = db_preferences[key]
 
                 message = {
