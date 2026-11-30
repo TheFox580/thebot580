@@ -9,7 +9,7 @@ from keys import AZURE_TTS_KEY, AZURE_TTS_REGION
 
 
 class TTSManager:
-    def __init__(self, tts_voice: str):
+    def __init__(self):
         try:
             self.azure_speechconfig = speechsdk.SpeechConfig(
                 subscription=AZURE_TTS_KEY, region=AZURE_TTS_REGION
@@ -18,12 +18,12 @@ class TTSManager:
             exit(
                 "Ooops! You forgot to set AZURE_TTS_KEY or AZURE_TTS_REGION or AZURE_TTS_ENDPOINT in your environment!"
             )
-        self.azure_speechconfig.speech_synthesis_voice_name = tts_voice
         self.azure_synthesizer = speechsdk.SpeechSynthesizer(
             speech_config=self.azure_speechconfig, audio_config=None
         )
 
-    def text_to_speech(self, input: str):
+    def text_to_speech(self, input: str, voice: str):
+        self.azure_speechconfig.speech_synthesis_voice_name = voice
         ssml_text = f"<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xmlns:mstts='http://www.w3.org/2001/mstts' xmlns:emo='http://www.w3.org/2009/10/emotionml' xml:lang='en-US'><voice name='{self.azure_speechconfig.speech_synthesis_voice_name}'><mstts:express-as style='friendly'>{input}</mstts:express-as></voice></speak>"
         result = self.azure_synthesizer.speak_ssml_async(ssml_text).get()
 
@@ -46,9 +46,9 @@ class TTSManager:
 
 
 if __name__ == "__main__":
-    tts_manager = TTSManager("en-US-GuyNeural")
+    tts_manager = TTSManager()
     pygame.mixer.init()
 
-    file_path = tts_manager.text_to_speech("This is a test message!")
+    file_path = tts_manager.text_to_speech("This is a test message!", "en-US-GuyNeural")
     pygame.mixer.music.load(file_path)
     pygame.mixer.music.play()
