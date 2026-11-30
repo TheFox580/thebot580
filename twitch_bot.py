@@ -36,7 +36,7 @@ from custom_classes.obs_websockets import OBSWebsocketsManager
 from custom_classes.tts import TTSManager
 from banned_words import getBannedWords
 
-#tts_manager = TTSManager(AZURE_TTS_VOICE)
+tts_manager = TTSManager()
 audio_manager = AudioManager()
 obswebsockets_manager = OBSWebsocketsManager()
 
