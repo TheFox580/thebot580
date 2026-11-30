@@ -329,7 +329,7 @@ class MyComponent(commands.Component):
         self.alerts_queue: list[tuple[str, dict]] = []
         self.currently_playing_tts: bool = False
         self.message_sent: int = 0
-        #self.db: mongo.Database = mongo.Database(MONGODB_URL)
+        self.db: mongo.Database = mongo.Database(MONGODB_URL)
         self.streamer = None
         self.colors: dict[str, str] = {}
         # self.db.update(
