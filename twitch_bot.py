@@ -249,9 +249,9 @@ class Bot(commands.AutoBot):
               eventsub.ChatNotificationSubscription(broadcaster_user_id=payload.user_id, user_id=BOT_ID)
             )
 
-            subscriptions.append(
-              eventsub.CustomPowerupRedeemAddSubscription(broadcaster_user_id=payload.user_id)
-            )
+           # subscriptions.append(
+           #   eventsub.CustomPowerupRedeemAddSubscription(broadcaster_user_id=payload.user_id)
+           # )
 
         resp: twitchio.MultiSubscribePayload = await self.multi_subscribe(subscriptions)
         if resp.errors:
