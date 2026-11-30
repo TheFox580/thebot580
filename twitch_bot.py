@@ -332,12 +332,6 @@ class MyComponent(commands.Component):
         self.db: mongo.Database = mongo.Database(MONGODB_URL)
         self.streamer = None
         self.colors: dict[str, str] = {}
-        # self.db.update(
-        #    "twitch_api",
-        #    "messages",
-        #    {"user_id": OWNER_ID},
-        #    {"$set": {"user_id": OWNER_ID, "messages": []}},
-        # )
 
         self.setup_website()
         self.setup_streamlabs()
