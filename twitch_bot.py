@@ -2549,7 +2549,7 @@ async def setup_database(
                         ),
                         eventsub.AdBreakBeginSubscription(broadcaster_user_id=OWNER_ID),
                         eventsub.ChatNotificationSubscription(broadcaster_user_id=OWNER_ID, user_id=BOT_ID),
-                        eventsub.CustomPowerupRedeemAddSubscription(broadcaster_user_id=OWNER_ID)
+                        #eventsub.CustomPowerupRedeemAddSubscription(broadcaster_user_id=OWNER_ID)
                     ]
                 )
 
