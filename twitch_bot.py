@@ -588,7 +588,7 @@ class MyComponent(commands.Component):
         return time*n
 
     def treat_message(self, message: str, cheer: bool = False) -> str:
-        if len(word.replace(">", "")) == 0:
+        if len(message.replace(">", "")) == 0:
             return ""
         if not cheer:
             if "Cheer" in message:  # If the message is being treated as a non cheer message and has "Cheer" in it, just don't read it
