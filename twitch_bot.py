@@ -764,13 +764,6 @@ class MyComponent(commands.Component):
 
             tts_length = audio_manager.get_audio_length(tts_file)
 
-            # self.overlay_socket.send("new_tts_bot", {
-            #     "tts_loc": tts_file,
-            #     "text": tts_message,
-            #     "duration": tts_length,
-            #     "username": payload.chatter.name
-            # })
-
             print(translation("functions.play_tts_queue.playing_message").format(tts_message))
             audio_manager.play_audio(tts_file, sleep_during_playback=False, play_using_music=True)
 
@@ -1293,6 +1286,12 @@ class MyComponent(commands.Component):
     async def age(self, ctx: commands.Context):
         await ctx.send(
             translation("commands.age").format(self.format_time_since(datetime.now(), datetime.fromtimestamp(1139072400), True))
+        )
+
+    @commands.command()
+    async def aoc(self, ctx: commands.Context):
+        await ctx.send(
+            translation("commands.aoc")
         )
 
     @commands.command()
