@@ -751,12 +751,15 @@ class MyComponent(commands.Component):
             tts_message = queue_message[0]
             user_id = queue_message[1]
 
-            preferences = self.db.getData("twitch_api", "chatter_preferences", {"user_id": user_id})[0]
+            voice = None
 
-            print(preferences)
+            try:
+                voice = self.db.getData("twitch_api", "chatter_preferences", {"user_id": user_id})[0]["tts_voice"][LANG.split('_')[0]]
+            except:
+                print("No preferences were found")
 
             # Send Twitch message to Azure to turn into cool audio
-            tts_file = tts_manager.text_to_speech(tts_message, AZURE_TTS_VOICE)
+            tts_file = tts_manager.text_to_speech(tts_message, voice if voice is not None else AZURE_TTS_VOICE)
             print(tts_file)
 
             tts_length = audio_manager.get_audio_length(tts_file)

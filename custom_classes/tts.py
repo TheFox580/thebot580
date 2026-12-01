@@ -23,13 +23,12 @@ class TTSManager:
         )
 
     def text_to_speech(self, input: str, voice: str):
-        self.azure_speechconfig.speech_synthesis_voice_name = voice
-        ssml_text = f"<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xmlns:mstts='http://www.w3.org/2001/mstts' xmlns:emo='http://www.w3.org/2009/10/emotionml' xml:lang='en-US'><voice name='{self.azure_speechconfig.speech_synthesis_voice_name}'><mstts:express-as style='friendly'>{input}</mstts:express-as></voice></speak>"
+        ssml_text = f"<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xmlns:mstts='http://www.w3.org/2001/mstts' xmlns:emo='http://www.w3.org/2009/10/emotionml' xml:lang='en-US'><voice name='{voice}'><mstts:express-as style='friendly'>{input}</mstts:express-as></voice></speak>"
         result = self.azure_synthesizer.speak_ssml_async(ssml_text).get()
 
         output = os.path.join(
             os.path.abspath(os.curdir),
-            f"_Msg{str(hash(input))}-{str(hash(self.azure_speechconfig.speech_synthesis_voice_name))}.wav",
+            f"_Msg{str(hash(input))}-{str(hash(voice))}.wav",
         )
         if result.reason == speechsdk.ResultReason.SynthesizingAudioCompleted:  # type: ignore
             stream = speechsdk.AudioDataStream(result)
