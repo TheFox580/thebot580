@@ -1,4 +1,4 @@
-import time
+import time, os
 
 from obswebsocket import obsws, requests  # noqa: E402
 
@@ -71,16 +71,11 @@ class OBSWebsocketsManager:
 
     # Returns the current text of a text source
     def get_text(self, source_name):
-        response = self.ws.call(requests.GetInputSettings(inputName=source_name))
-        return response.datain["inputSettings"]["text"]
+        return self.get_input_settings(source_name).datain["inputSettings"]["text"]
 
     # Sets the text of a text source
     def set_text(self, source_name, new_text):
-        self.ws.call(
-            requests.SetInputSettings(
-                inputName=source_name, inputSettings={"text": new_text}
-            )
-        )
+        self.set_input_settings(source_name, {"text": new_text})
 
     def get_source_transform(self, scene_name, source_name):
         response = self.ws.call(
@@ -145,6 +140,10 @@ class OBSWebsocketsManager:
     def get_input_settings(self, input_name):
         return self.ws.call(requests.GetInputSettings(inputName=input_name))
 
+    #Sets the the settings of source_name in inputSettings to those
+    def set_input_settings(self, source_name, inputSettings):
+        self.ws.call(requests.SetInputSettings(inputName=source_name, inputSettings=inputSettings))
+
     # Get list of all the input types
     def get_input_kind_list(self):
         return self.ws.call(requests.GetInputKindList())
@@ -158,6 +157,7 @@ if __name__ == "__main__":
     print("Connecting to OBS Websockets")
     obswebsockets_manager = OBSWebsocketsManager()
 
+    """
     rotation = obswebsockets_manager.get_source_transform("Scene 2", "Chat_Image")[
         "rotation"
     ]
@@ -184,6 +184,20 @@ if __name__ == "__main__":
             "rotation"
         ]
         print(rotation)
+    """
+
+    tts_image = "bot_1.png"
+    absolute_path = os.path.abspath(f"static/images/tts/{tts_image}")
+
+    obswebsockets_manager.set_input_settings("Image", {"file": absolute_path})
+
+    time.sleep(5)
+
+    tts_image = "bot_2.png"
+    absolute_path = os.path.abspath(f"static/images/tts/{tts_image}")
+
+    obswebsockets_manager.set_input_settings("Image", {"file": absolute_path})
+
 
     # print("Changing visibility on a source \n\n")
     # obswebsockets_manager.set_source_visibility('*** Mid Monitor', "Elgato Cam Link", False)
