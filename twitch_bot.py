@@ -6,6 +6,7 @@ import random
 import sqlite3
 import emoji
 import uuid
+import os
 from datetime import datetime, timezone
 from threading import Timer
 
@@ -30,7 +31,8 @@ from keys import (
     STREAMLABS_SOCKET_TOKEN,
     TWITCH_BOT_CLIENT_ID,
     TWITCH_BOT_CLIENT_SECRET,
-    HTTP_PORT_MAIN
+    HTTP_PORT_MAIN,
+    DEFAULT_TTS_IMAGE
 )
 from custom_classes.obs_websockets import OBSWebsocketsManager
 from custom_classes.tts import TTSManager
@@ -731,6 +733,7 @@ class MyComponent(commands.Component):
                 self.currently_playing_tts = True
 
                 if has_png:
+
                     posY = obswebsockets_manager.get_source_transform(
                         "Bots", "TwitchChat"
                     )["positionY"]
@@ -745,21 +748,31 @@ class MyComponent(commands.Component):
                     obswebsockets_manager.set_source_visibility("Bots", "TTS Queue", True)
 
             queue_message = self.tts_queue.pop(0)
-            if obswebsockets_manager.connected:
-                obswebsockets_manager.set_text("TTS Queue", translation("functions.play_tts_queue.tts_queue").format(self.getTTSQueueLength()))
-
             tts_message = queue_message[0]
             user_id = queue_message[1]
-
-            voice = None
+            preferences = None
+            voice = AZURE_TTS_VOICE
+            tts_image = DEFAULT_TTS_IMAGE
 
             try:
-                voice = self.db.getData("twitch_api", "chatter_preferences", {"user_id": user_id})[0]["tts_voice"][LANG.split('_')[0]]
+                preferences = self.db.getData("twitch_api", "chatter_preferences", {"user_id": user_id})[0]
             except:
                 print("No preferences were found")
 
+            if preferences is not None:
+                voice = preferences["tts_voice"][LANG.split('_')[0]]
+                tts_image = preferences["tts_image"]
+
+            if obswebsockets_manager.connected:
+                obswebsockets_manager.set_text("TTS Queue", translation("functions.play_tts_queue.tts_queue").format(self.getTTSQueueLength()))
+
+                if has_png:
+                    absolute_path = os.path.abspath(f"static/images/tts/{tts_image}")
+
+                    obswebsockets_manager.set_input_settings("TwitchChat", {"file": "absolute_path"})
+
             # Send Twitch message to Azure to turn into cool audio
-            tts_file = tts_manager.text_to_speech(tts_message, voice if voice is not None else AZURE_TTS_VOICE)
+            tts_file = tts_manager.text_to_speech(tts_message, voice)
             print(tts_file)
 
             tts_length = audio_manager.get_audio_length(tts_file)
