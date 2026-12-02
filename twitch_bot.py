@@ -769,7 +769,7 @@ class MyComponent(commands.Component):
                 if has_png:
                     absolute_path = os.path.abspath(f"static/images/tts/{tts_image}")
 
-                    obswebsockets_manager.set_input_settings("TwitchChat", {"file": "absolute_path"})
+                    obswebsockets_manager.set_input_settings("TwitchChat", {"file": absolute_path})
 
             # Send Twitch message to Azure to turn into cool audio
             tts_file = tts_manager.text_to_speech(tts_message, voice)
