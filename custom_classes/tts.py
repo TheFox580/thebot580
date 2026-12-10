@@ -1,4 +1,4 @@
-import os
+import os, sys
 
 import azure.cognitiveservices.speech as speechsdk
 import pygame
@@ -15,7 +15,7 @@ class TTSManager:
                 subscription=AZURE_TTS_KEY, region=AZURE_TTS_REGION
             )
         except TypeError:
-            exit(
+            sys.exit(
                 "Ooops! You forgot to set AZURE_TTS_KEY or AZURE_TTS_REGION or AZURE_TTS_ENDPOINT in your environment!"
             )
         self.azure_synthesizer = speechsdk.SpeechSynthesizer(
