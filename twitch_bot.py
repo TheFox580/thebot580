@@ -729,23 +729,6 @@ class MyComponent(commands.Component):
     def play_tts_queue(self, has_png: bool) -> None:
 
         if len(self.tts_queue) > 0 and self.activate_tts: # If there's TTS in the queue
-            if not self.currently_playing_tts:
-                self.currently_playing_tts = True
-
-                if has_png:
-
-                    posY = obswebsockets_manager.get_source_transform(
-                        "Bots", "TwitchChat"
-                    )["positionY"]
-
-                    while posY > 693:
-                        posY -= 1
-                        new_transform = {"positionY": posY}
-                        obswebsockets_manager.set_source_transform(
-                            "Bots", "TwitchChat", new_transform
-                        )
-
-                    obswebsockets_manager.set_source_visibility("Bots", "TTS Queue", True)
 
             queue_message = self.tts_queue.pop(0)
             tts_message = queue_message[0]
@@ -763,13 +746,29 @@ class MyComponent(commands.Component):
                 voice = preferences["tts_voice"][LANG.split('_')[0]]
                 tts_image = preferences["tts_image"]
 
-            if obswebsockets_manager.connected:
-                obswebsockets_manager.set_text("TTS Queue", translation("functions.play_tts_queue.tts_queue").format(self.getTTSQueueLength()))
+            if not self.currently_playing_tts:
+                self.currently_playing_tts = True
 
                 if has_png:
-                    absolute_path = os.path.abspath(f"static/images/tts/{tts_image}")
+                    absolute_path = os.path.abspath(f"static/images/tts/{tts_image}.png")
 
                     obswebsockets_manager.set_input_settings("TwitchChat", {"file": absolute_path})
+
+                    posY = obswebsockets_manager.get_source_transform(
+                        "Bots", "TwitchChat"
+                    )["positionY"]
+
+                    while posY > 693:
+                        posY -= 1
+                        new_transform = {"positionY": posY}
+                        obswebsockets_manager.set_source_transform(
+                            "Bots", "TwitchChat", new_transform
+                        )
+
+                    obswebsockets_manager.set_source_visibility("Bots", "TTS Queue", True)
+
+            if obswebsockets_manager.connected:
+                obswebsockets_manager.set_text("TTS Queue", translation("functions.play_tts_queue.tts_queue").format(self.getTTSQueueLength()))
 
             # Send Twitch message to Azure to turn into cool audio
             tts_file = tts_manager.text_to_speech(tts_message, voice)
