@@ -112,10 +112,10 @@
         "ad": "This stream is not an ad :3",
         "age": "Fox is {0} old.",
         "ai": "I don't use AI for anything, coding, art, ... I believe anyone can do anything with enough will, make whatever you want by yourself and have fun!",
-        "aoc": "Streaming every day until the 12th to solve* the Advent Of Code 2026. Every time I complete Part 1, I eat the day's chocolate in my advent calendar.",
-        "archipelago": "Not playing an Archipelago randomizer.",
+        "aoc": "Streaming every day until the 12th to solve* the Advent Of Code 2026. Every time I complete Part 1, I eat the day's chocolate in my advent calendar. You can do it for yourself at adventofcode.com",
+        "archipelago": "Not playing in an Archipelago right now.",
         "backseat": "No backseat will be allowed unless Fox asks. You will get timed out 10 minutes for backseating.",
-        "charity": "We're raising money for the Joyful Heart Foundation! Donate here: https://thefox580.me/donate",
+        "charity": "No charity work ongoing",
         "color": {
             "fail": "Your color probably is: {0}",
             "success": "Your color is: {0}"
@@ -170,8 +170,8 @@
                 "message": "Song: '{0}'{1} by {2} ({3}:{4}{5}/{6}:{7}{8})"
             }
         },
-        "subtember": "For the next {0}, you can get up to 30% off your subscription thanks to this year's SUBtember! If you want to support me, you can do so by going to: https://www.twitch.tv/subs/{1}!",
-        "team": "Fox is in a team with Kyrocat, pinkfluffyseal & ghosttauk",
+        "subtember": "SUBtember is over... but if you want to support me, you can do so by going to: https://www.twitch.tv/subs/{1}!",
+        "team": "What team?",
         "time": "It is currently {0} for Fox.",
         "trigger": "Sent custom trigger.",
         "tts": {
