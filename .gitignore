@@ -10,3 +10,4 @@ env.*
 .env
 static/images/
 static/sounds/
+infos.txt
