@@ -537,7 +537,7 @@ class MyComponent(commands.Component):
         @self.overlay_socket.client.on("sub_info_bot")
         def sub_info(data):
 
-            with open("C:/Users/ash\Documents/Streamlabels/total_subscriber_count.txt", "r") as sub_count_file:
+            with open("C:/Users/ash/Documents/Streamlabels/total_subscriber_count.txt", "r") as sub_count_file:
                 subgoal = sub_count_file.readline()
                 sub_count_file.close()
 
