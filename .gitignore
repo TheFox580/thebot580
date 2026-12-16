@@ -11,3 +11,4 @@ env.*
 static/images/
 static/sounds/
 static/infos.txt
+/logs

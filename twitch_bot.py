@@ -42,7 +42,16 @@ tts_manager = TTSManager()
 audio_manager = AudioManager()
 obswebsockets_manager = OBSWebsocketsManager()
 
+now: datetime = datetime.now()
+
+logging.basicConfig(filename="logs/"+now.strftime("%d-%m-%Y_%H-%M-%S"),
+                    filemode='a',
+                    format="%(asctime)s,%(msecs)03d %(name)s %(levelname)s %(message)s",
+                    datefmt="%Y-%m-%d %H:%M:%S",
+                    level=logging.DEBUG)
+
 LOGGER: logging.Logger = logging.getLogger("TheBot580")
+LOGGER.info("Starting logs")
 
 with open(f"lang/{LANG}.json", 'r', encoding="utf-8") as lang_file:
     lang_doc = json.load(lang_file)
