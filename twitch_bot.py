@@ -2317,9 +2317,66 @@ class MyComponent(commands.Component):
                 else "#%06x" % random.randint(0, 0xFFFFFF),
             }
 
-            self.alerts_queue.append((f"{user.display_name} enabled backseat for the next 10 minutes.", alert_message))
-            if not self.currently_playing_tts:
-                self.play_tts_queue(obswebsockets_manager.is_connected() if channel.name == "thefox580" else False)
+            self.overlay_socket.send("new_alert_bot", alert_message)
+
+            LOGGER.info(f"New Alert: {alert_message}")
+
+        elif powerup_title == "Wear cat ears":
+            color = self.getChatterColor(user.id)
+
+            alert_message = {
+                "type": "powerup",
+                "id": str(uuid.uuid4()),
+                "username": user.display_name,
+                "amount": powerup_cost,
+                "message": "Wear those damn cat ears!",
+                "title": powerup_title,
+                "color": color
+                if color is not None
+                else "#%06x" % random.randint(0, 0xFFFFFF),
+            }
+
+            self.overlay_socket.send("new_alert_bot", alert_message)
+
+            LOGGER.info(f"New Alert: {alert_message}")
+
+        elif powerup_title == "Wear dog ears":
+            color = self.getChatterColor(user.id)
+
+            alert_message = {
+                "type": "powerup",
+                "id": str(uuid.uuid4()),
+                "username": user.display_name,
+                "amount": powerup_cost,
+                "message": "Wear those damn dog ears!",
+                "title": powerup_title,
+                "color": color
+                if color is not None
+                else "#%06x" % random.randint(0, 0xFFFFFF),
+            }
+
+            self.overlay_socket.send("new_alert_bot", alert_message)
+
+            LOGGER.info(f"New Alert: {alert_message}")
+
+        elif powerup_title == "Choose the playlist":
+            color = self.getChatterColor(user.id)
+
+            alert_message = {
+                "type": "powerup",
+                "id": str(uuid.uuid4()),
+                "username": user.display_name,
+                "amount": powerup_cost,
+                "message": "They asked for a playlist.",
+                "title": powerup_title,
+                "color": color
+                if color is not None
+                else "#%06x" % random.randint(0, 0xFFFFFF),
+            }
+
+            self.overlay_socket.send("new_alert_bot", alert_message)
+
+            LOGGER.info(f"New Alert: {alert_message}")
 
 
     @commands.Component.listener("event_ad_break")
