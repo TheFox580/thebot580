@@ -2302,7 +2302,9 @@ class MyComponent(commands.Component):
             if not self.currently_playing_tts:
                 self.play_tts_queue(obswebsockets_manager.is_connected() if channel.name == "thefox580" else False)
 
-        elif powerup_title == "Toggle Backseat":
+            LOGGER.info(f"New Alert: {alert_message}")
+
+        elif powerup_title == "Enable Backseat":
             color = self.getChatterColor(user.id)
 
             alert_message = {
