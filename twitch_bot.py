@@ -1475,6 +1475,8 @@ class MyComponent(commands.Component):
 
         self.overlay_socket.send("new_alert_bot", alert_message)
 
+        LOGGER.info(f"New Alert: {alert_message}")
+
     @commands.Component.listener("event_subscription")
     async def event_subscription(self, payload: twitchio.ChannelSubscribe) -> None:
         print(translation("event.new_sub.print"))
@@ -1493,17 +1495,16 @@ class MyComponent(commands.Component):
                 "sub_type": sub_tier,
             }
 
-            message = translation("event.new_sub.message").format(payload.user.display_name, sub_tier)
+            self.overlay_socket.send("new_alert_bot", alert_message)
 
-            self.alerts_queue.append((message, alert_message))
+            LOGGER.info(f"New Alert: {alert_message}")
+
+            message = translation("event.new_sub.message").format(payload.user.display_name, sub_tier)
 
             await channel.send_message(
                 sender=BOT_ID,
                 message=message,
             )
-
-            if not self.currently_playing_tts:
-                self.play_tts_queue(obswebsockets_manager.is_connected() if channel.name == "thefox580" else False)
 
     @commands.Component.listener("event_subscription_message")
     async def event_subscription_message(
@@ -1545,9 +1546,9 @@ class MyComponent(commands.Component):
             "sub_type": sub_tier,
         }
 
-        self.alerts_queue.append((message, alert_message))
-        if not self.currently_playing_tts:
-            self.play_tts_queue(obswebsockets_manager.is_connected() if channel.name == "thefox580" else False)
+        self.overlay_socket.send("new_alert_bot", alert_message)
+
+        LOGGER.info(f"New Alert: {alert_message}")
 
     @commands.Component.listener("event_subscription_gift")
     async def event_subscription_gift(
@@ -1587,9 +1588,9 @@ class MyComponent(commands.Component):
             "total_amount": payload.cumulative_total,
         }
 
-        self.alerts_queue.append((message, alert_message))
-        if not self.currently_playing_tts:
-            self.play_tts_queue(obswebsockets_manager.is_connected() if channel.name == "thefox580" else False)
+        self.overlay_socket.send("new_alert_bot", alert_message)
+
+        LOGGER.info(f"New Alert: {alert_message}")
 
     @commands.Component.listener("event_cheer")
     async def event_cheer(self, payload: twitchio.ChannelCheer) -> None:
@@ -1631,9 +1632,9 @@ class MyComponent(commands.Component):
             "emotes": emote_urls,
         }
 
-        self.alerts_queue.append((message, alert_message))
-        if not self.currently_playing_tts:
-            self.play_tts_queue(obswebsockets_manager.is_connected() if channel.name == "thefox580" else False)
+        self.overlay_socket.send("new_alert_bot", alert_message)
+
+        LOGGER.info(f"New Alert: {alert_message}")
 
     @commands.Component.listener("event_prediction_start")
     async def event_prediction_start(
@@ -1838,9 +1839,9 @@ class MyComponent(commands.Component):
             "train_type": payload.type,
         }
 
-        self.alerts_queue.append((message, alert_message))
-        if not self.currently_playing_tts:
-            self.play_tts_queue(obswebsockets_manager.is_connected() if channel.name == "thefox580" else False)
+        self.overlay_socket.send("new_alert_bot", alert_message)
+
+        LOGGER.info(f"New Alert: {alert_message}")
 
     @commands.Component.listener("event_hype_train_progress")
     async def event_hype_train_progress(
@@ -1876,9 +1877,9 @@ class MyComponent(commands.Component):
                 "level": train_level,
             }
 
-            self.alerts_queue.append((message, alert_message))
-            if not self.currently_playing_tts:
-                self.play_tts_queue(obswebsockets_manager.is_connected() if channel.name == "thefox580" else False)
+            self.overlay_socket.send("new_alert_bot", alert_message)
+
+            LOGGER.info(f"New Alert: {alert_message}")
 
     @commands.Component.listener("event_hype_train_end")
     async def event_hype_train_end(self, payload: twitchio.HypeTrainEnd) -> None:
@@ -2065,6 +2066,8 @@ class MyComponent(commands.Component):
 
         self.overlay_socket.send("new_alert_bot", alert_message)
 
+        LOGGER.info(f"New Alert: {alert_message}")
+
     @commands.Component.listener("event_channel_update")
     async def event_channel_update(self, payload: twitchio.ChannelUpdate) -> None:
         print(translation("event.channel_update.print"))
@@ -2212,6 +2215,8 @@ class MyComponent(commands.Component):
 
             self.overlay_socket.send("new_alert_bot", alert_message)
 
+            LOGGER.info(f"New Alert: {alert_message}")
+
         elif reward_title == "Water":
             color = self.getChatterColor(user.id)
 
@@ -2244,6 +2249,8 @@ class MyComponent(commands.Component):
             }
 
             self.overlay_socket.send("new_alert_bot", alert_message)
+
+            LOGGER.info(f"New Alert: {alert_message}")
 
     @commands.Component.listener("event_custom_power_up_redemption_add")
     async def event_custom_power_up_redemption_add(self, payload: twitchio.CustomPowerupRedemptionAdd) -> None:
@@ -2279,9 +2286,9 @@ class MyComponent(commands.Component):
                 else "#%06x" % random.randint(0, 0xFFFFFF),
             }
 
-            self.alerts_queue.append((f"{user.display_name} is the 1st (frfr) to join the stream.", alert_message))
-            if not self.currently_playing_tts:
-                self.play_tts_queue(obswebsockets_manager.is_connected() if channel.name == "thefox580" else False)
+            self.overlay_socket.send("new_alert_bot", alert_message)
+
+            LOGGER.info(f"New Alert: {alert_message}")
 
         elif powerup_title == "One-time Backseat":
             color = self.getChatterColor(user.id)
@@ -2298,9 +2305,7 @@ class MyComponent(commands.Component):
                 else "#%06x" % random.randint(0, 0xFFFFFF),
             }
 
-            self.alerts_queue.append((user_input, alert_message))
-            if not self.currently_playing_tts:
-                self.play_tts_queue(obswebsockets_manager.is_connected() if channel.name == "thefox580" else False)
+            self.overlay_socket.send("new_alert_bot", alert_message)
 
             LOGGER.info(f"New Alert: {alert_message}")
 
@@ -2414,9 +2419,9 @@ class MyComponent(commands.Component):
                 "color": color,
             }
 
-            self.alerts_queue.append((translation("event.chat_notification.watch_streak.message").format(user.display_name, streak_amount), alert_message))
-            if not self.currently_playing_tts:
-                self.play_tts_queue(obswebsockets_manager.is_connected() if channel.name == "thefox580" else False)
+            self.overlay_socket.send("new_alert_bot", alert_message)
+
+            LOGGER.info(f"New Alert: {alert_message}")
 
 async def setup_database(
     db: asqlite.Pool,
