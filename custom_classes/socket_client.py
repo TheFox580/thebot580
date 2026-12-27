@@ -18,8 +18,7 @@ class SocketClient:
 
     def send(self, room: str, data: dict):
         if not self.client.connected:
-            self.connect()
-        print(f"sending {data} to {room}")
+            self.connect(self.url)
         self.client.emit(room, data)
 
 if __name__ == "__main__":
