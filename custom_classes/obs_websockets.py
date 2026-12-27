@@ -36,7 +36,7 @@ class OBSWebsocketsManager:
         self.ws.call(requests.StopStream())
 
     # Set the current scene
-    def set_scene(self, new_scene):
+    def set_scene(self, new_scene: str):
         self.ws.call(requests.SetCurrentProgramScene(sceneName=new_scene))
 
     # Set the current scene
@@ -46,7 +46,7 @@ class OBSWebsocketsManager:
         self.ws.call(requests.GetCurrentProgramScene())
 
     # Set the visibility of any source's filters
-    def set_filter_visibility(self, source_name, filter_name, filter_enabled=True):
+    def set_filter_visibility(self, source_name: str, filter_name: str, filter_enabled:bool=True):
         self.ws.call(
             requests.SetSourceFilterEnabled(
                 sourceName=source_name,
@@ -56,7 +56,7 @@ class OBSWebsocketsManager:
         )
 
     # Set the visibility of any source
-    def set_source_visibility(self, scene_name, source_name, source_visible=True):
+    def set_source_visibility(self, scene_name: str, source_name: str, source_visible:bool=True):
         response = self.ws.call(
             requests.GetSceneItemId(sceneName=scene_name, sourceName=source_name)
         )
@@ -69,15 +69,31 @@ class OBSWebsocketsManager:
             )
         )
 
+    # Get the visibility of any source
+    def get_source_visibility(self, scene_name: str, source_name: str) -> bool:
+        response = self.ws.call(
+            requests.GetSceneItemId(sceneName=scene_name, sourceName=source_name)
+        )
+        myItemID = response.datain["sceneItemId"]
+
+        response = self.ws.call(
+            requests.GetSceneItemEnabled(
+                sceneName=scene_name,
+                sceneItemId=myItemID,
+            )
+        )
+
+        return response.datain["sceneItemEnabled"]
+
     # Returns the current text of a text source
-    def get_text(self, source_name):
+    def get_text(self, source_name: str) -> str:
         return self.get_input_settings(source_name).datain["inputSettings"]["text"]
 
     # Sets the text of a text source
-    def set_text(self, source_name, new_text):
+    def set_text(self, source_name: str, new_text: str):
         self.set_input_settings(source_name, {"text": new_text})
 
-    def get_source_transform(self, scene_name, source_name):
+    def get_source_transform(self, scene_name: str, source_name: str):
         response = self.ws.call(
             requests.GetSceneItemId(sceneName=scene_name, sourceName=source_name)
         )
@@ -122,7 +138,7 @@ class OBSWebsocketsManager:
     # e.g. {"scaleX": 2, "scaleY": 2.5}
     # Note: there are other transform settings, like alignment, etc, but these feel like the main useful ones.
     # Use get_source_transform to see the full list
-    def set_source_transform(self, scene_name, source_name, new_transform):
+    def set_source_transform(self, scene_name: str, source_name: str, new_transform: dict):
         response = self.ws.call(
             requests.GetSceneItemId(sceneName=scene_name, sourceName=source_name)
         )
@@ -137,11 +153,11 @@ class OBSWebsocketsManager:
 
     # Note: an input, like a text box, is a type of source. This will get *input-specific settings*, not the broader source settings like transform and scale
     # For a text source, this will return settings like its font, color, etc
-    def get_input_settings(self, input_name):
+    def get_input_settings(self, input_name: str):
         return self.ws.call(requests.GetInputSettings(inputName=input_name))
 
     #Sets the the settings of source_name in inputSettings to those
-    def set_input_settings(self, source_name, inputSettings):
+    def set_input_settings(self, source_name: str, inputSettings: dict):
         self.ws.call(requests.SetInputSettings(inputName=source_name, inputSettings=inputSettings))
 
     # Get list of all the input types
@@ -149,7 +165,7 @@ class OBSWebsocketsManager:
         return self.ws.call(requests.GetInputKindList())
 
     # Get list of all items in a certain scene
-    def get_scene_items(self, scene_name):
+    def get_scene_items(self, scene_name: str):
         return self.ws.call(requests.GetSceneItemList(sceneName=scene_name))
 
 
@@ -186,17 +202,8 @@ if __name__ == "__main__":
         print(rotation)
     """
 
-    tts_image = "bot_1.png"
-    absolute_path = os.path.abspath(f"static/images/tts/{tts_image}")
-
-    obswebsockets_manager.set_input_settings("Image", {"file": absolute_path})
-
-    time.sleep(5)
-
-    tts_image = "bot_2.png"
-    absolute_path = os.path.abspath(f"static/images/tts/{tts_image}")
-
-    obswebsockets_manager.set_input_settings("Image", {"file": absolute_path})
+    print(obswebsockets_manager.get_source_visibility("Cameras", "Main Camera"))
+    print(obswebsockets_manager.get_source_visibility("Cameras", "Old Camera"))
 
 
     # print("Changing visibility on a source \n\n")
