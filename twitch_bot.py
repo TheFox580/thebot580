@@ -2215,8 +2215,6 @@ class MyComponent(commands.Component):
 
             self.overlay_socket.send("new_alert_bot", alert_message)
 
-            LOGGER.info(f"New Alert: {alert_message}")
-
         elif reward_title == "Water":
             color = self.getChatterColor(user.id)
 
@@ -2227,13 +2225,38 @@ class MyComponent(commands.Component):
                 "amount": reward_cost,
                 "message": "It's time to drink some water!",
                 "title": reward_title,
-                "color": color,
+                "color": color
+                if color is not None
+                else "#%06x" % random.randint(0, 0xFFFFFF),
                 "time_to_live": 5,
             }
 
             self.overlay_socket.send("new_alert_bot", alert_message)
 
-            LOGGER.info(f"New Alert: {alert_message}")
+        elif reward_title == "Switch Camera Angle":
+            color = self.getChatterColor(user.id)
+
+            #Switch camera angle
+
+            alert_message = {
+                "type": "channel_points",
+                "id": str(uuid.uuid4()),
+                "username": user.display_name,
+                "amount": reward_cost,
+                "message": "New camera angle for 5 minutes!",
+                "title": reward_title,
+                "color": color
+                if color is not None
+                else "#%06x" % random.randint(0, 0xFFFFFF),
+                "time_to_live": 5,
+            }
+
+            self.overlay_socket.send("new_alert_bot", alert_message)
+
+            obswebsockets_manager.set_source_visibility("Cameras", "Main Camera", False)
+
+            return_to_camera = Timer(5*60, obswebsockets_manager.set_source_visibility, ["Cameras", "Main Camera", True])
+            return_to_camera.start()
 
         else:
             color = self.getChatterColor(user.id)
@@ -2250,7 +2273,7 @@ class MyComponent(commands.Component):
 
             self.overlay_socket.send("new_alert_bot", alert_message)
 
-            LOGGER.info(f"New Alert: {alert_message}")
+        LOGGER.info(f"New Alert: {alert_message}")
 
     @commands.Component.listener("event_custom_power_up_redemption_add")
     async def event_custom_power_up_redemption_add(self, payload: twitchio.CustomPowerupRedemptionAdd) -> None:
@@ -2288,8 +2311,6 @@ class MyComponent(commands.Component):
 
             self.overlay_socket.send("new_alert_bot", alert_message)
 
-            LOGGER.info(f"New Alert: {alert_message}")
-
         elif powerup_title == "One-time Backseat":
             color = self.getChatterColor(user.id)
 
@@ -2306,8 +2327,6 @@ class MyComponent(commands.Component):
             }
 
             self.overlay_socket.send("new_alert_bot", alert_message)
-
-            LOGGER.info(f"New Alert: {alert_message}")
 
         elif powerup_title == "Enable Backseat":
             color = self.getChatterColor(user.id)
@@ -2326,8 +2345,6 @@ class MyComponent(commands.Component):
 
             self.overlay_socket.send("new_alert_bot", alert_message)
 
-            LOGGER.info(f"New Alert: {alert_message}")
-
         elif powerup_title == "Wear cat ears":
             color = self.getChatterColor(user.id)
 
@@ -2344,8 +2361,6 @@ class MyComponent(commands.Component):
             }
 
             self.overlay_socket.send("new_alert_bot", alert_message)
-
-            LOGGER.info(f"New Alert: {alert_message}")
 
         elif powerup_title == "Wear dog ears":
             color = self.getChatterColor(user.id)
@@ -2364,8 +2379,6 @@ class MyComponent(commands.Component):
 
             self.overlay_socket.send("new_alert_bot", alert_message)
 
-            LOGGER.info(f"New Alert: {alert_message}")
-
         elif powerup_title == "Choose the playlist":
             color = self.getChatterColor(user.id)
 
@@ -2383,7 +2396,7 @@ class MyComponent(commands.Component):
 
             self.overlay_socket.send("new_alert_bot", alert_message)
 
-            LOGGER.info(f"New Alert: {alert_message}")
+        LOGGER.info(f"New Alert: {alert_message}")
 
 
     @commands.Component.listener("event_ad_break")
