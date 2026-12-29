@@ -115,6 +115,10 @@
         "archipelago": "Pas en train de jouer un randomizer Archipelago.",
         "backseat": "Aucun backseat n'est autorisé sauf si Fox le demande. Vous serez banni pendant 10 minutes si vous backseatez.",
         "charity": "",
+        "clip": {
+            "fail": "Le clip n'a pas pu être créé.",
+            "success": "Clip créé! Lien: https://www.twitch.tv/{0}/clip/{1}"
+        },
         "color": {
             "fail": "Votre couleur est probablement : {0}",
             "success": "Votre couleur est : {0}"
@@ -459,7 +463,7 @@
         },
         "info": {
             "add_token": "Token ajouté dans la base de donnée pour l'utilisateur : %s",
-            "login_success": "Correctement connecté en tant que : %s",
+            "login_success": "Correctement connecté en tant que %s à %s",
             "filter": {
                 "bypass": "L'utilisateur est %s, iel ignore les filtres de %s.",
                 "type": {
@@ -470,7 +474,8 @@
                     "moderator": "Modétrateur",
                     "vip": "VIP"
                 }
-            }
+            },
+            "new_alert": "Nouvelle Alerte: %s"
         },
         "warning": {
             "fail_to_subscribe": "Erreur d'abonnement à : %r, pour l'utilisateur : %s",

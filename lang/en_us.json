@@ -116,6 +116,10 @@
         "archipelago": "Not playing in an Archipelago right now.",
         "backseat": "No backseat will be allowed unless Fox asks. You will get timed out 10 minutes for backseating.",
         "charity": "No charity work ongoing",
+        "clip": {
+            "fail": "Failed to create a clip.",
+            "success": "Clip created! Link: https://www.twitch.tv/{0}/clip/{1}"
+        },
         "color": {
             "fail": "Your color probably is: {0}",
             "success": "Your color is: {0}"
@@ -147,6 +151,7 @@
         },
         "mining": "I am trying to mine a full chunk... You can check my progress over at: https://thefox580.me/chunk",
         "pb": "MCSR Ranked: {0}",
+        "practice": "I'm currently doing some speedrun practice, aka running the same maps over and over again until I know how to play them! I probably won't be talking a lot during this stream because I need to lock in...",
         "schedule": {
             "fail": "No streams scheduled this week, get the full schedule here: https://thefox580.me/schedule",
             "week": {
@@ -462,7 +467,7 @@
         },
         "info": {
             "add_token": "Added token to the database for user: %s",
-            "login_success": "Successfully logged in as: %s",
+            "login_success": "Successfully logged in as %s to %s",
             "filter": {
                 "bypass": "User is %s, it bypasses %s filters.",
                 "type": {
@@ -473,7 +478,8 @@
                     "moderator": "Moderator",
                     "vip": "VIP"
                 }
-            }
+            },
+            "new_alert": "New Alert: %s"
         },
         "warning": {
             "fail_to_subscribe": "Failed to subscribe to: %r, for user: %s",

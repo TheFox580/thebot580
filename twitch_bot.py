@@ -297,7 +297,7 @@ class Bot(commands.AutoBot):
         return resp
 
     async def event_ready(self) -> None:
-        LOGGER.info(translation("logger.info.login_success"), self.bot_id)
+        LOGGER.info(translation("logger.info.login_success"), self.user.display_name, self.owner.display_name)
 
 
 class MyComponent(commands.Component):
@@ -343,6 +343,7 @@ class MyComponent(commands.Component):
         self.db: mongo.Database = mongo.Database(MONGODB_URL)
         self.streamer = None
         self.colors: dict[str, str] = {}
+        self.creating_clip: bool = False
 
         self.setup_website()
         self.setup_streamlabs()
@@ -1250,6 +1251,13 @@ class MyComponent(commands.Component):
         )
 
     @commands.command()
+    async def practice(self, ctx: commands.Context):
+        await ctx.send_announcement(
+            translation("commands.practice"),
+            color="green",
+        )
+
+    @commands.command()
     async def donate(self, ctx: commands.Context):
         if False: #Charity
             await ctx.send_announcement(
@@ -1356,6 +1364,50 @@ class MyComponent(commands.Component):
             return
 
         await ctx.reply(translation("commands.mcci.fail").format(username))
+
+    @commands.command()
+    async def clip(self, ctx: commands.Context):
+        if self.creating_clip:
+            return
+
+        self.creating_clip = True
+
+        title = ctx.content.removeprefix("!clip ")
+
+        created_at = datetime.now()
+
+        print(title)
+
+        if title == "!clip":
+            LOGGER.warning("No title found, using stream title")
+
+        stream_title = await ctx.broadcaster.fetch_stream()
+
+        if stream_title is not None: #Aka is live
+            if title == "!clip":
+                title = stream_title.title
+
+            clip_created: twitchio.CreatedClip = await ctx.broadcaster.create_clip(
+                token_for=self.bot.bot_id,
+                title=title
+            )
+
+            found: bool = False
+
+            for clip in await ctx.broadcaster.fetch_clips(started_at=created_at):
+                if clip.id == clip_created.id:
+                    found = True
+                    break
+
+            if found:
+                await ctx.send(translation("commands.clip.success").format(ctx.broadcaster.name, clip_created.id))
+            else:
+                await ctx.send(translation("commands.clip.fail"))
+
+        else:
+            await ctx.send(translation("commands.clip.fail"))
+
+        self.creating_clip = False
 
     @commands.command()
     @commands.is_broadcaster()
@@ -1475,7 +1527,7 @@ class MyComponent(commands.Component):
 
         self.overlay_socket.send("new_alert_bot", alert_message)
 
-        LOGGER.info(f"New Alert: {alert_message}")
+        LOGGER.info(translation("logger.info.new_alert").format(f"{alert_message}"))
 
     @commands.Component.listener("event_subscription")
     async def event_subscription(self, payload: twitchio.ChannelSubscribe) -> None:
@@ -1497,7 +1549,7 @@ class MyComponent(commands.Component):
 
             self.overlay_socket.send("new_alert_bot", alert_message)
 
-            LOGGER.info(f"New Alert: {alert_message}")
+            LOGGER.info(translation("logger.info.new_alert").format(f"{alert_message}"))
 
             message = translation("event.new_sub.message").format(payload.user.display_name, sub_tier)
 
@@ -1548,7 +1600,7 @@ class MyComponent(commands.Component):
 
         self.overlay_socket.send("new_alert_bot", alert_message)
 
-        LOGGER.info(f"New Alert: {alert_message}")
+        LOGGER.info(translation("logger.info.new_alert").format(f"{alert_message}"))
 
     @commands.Component.listener("event_subscription_gift")
     async def event_subscription_gift(
@@ -1590,7 +1642,7 @@ class MyComponent(commands.Component):
 
         self.overlay_socket.send("new_alert_bot", alert_message)
 
-        LOGGER.info(f"New Alert: {alert_message}")
+        LOGGER.info(translation("logger.info.new_alert").format(f"{alert_message}"))
 
     @commands.Component.listener("event_cheer")
     async def event_cheer(self, payload: twitchio.ChannelCheer) -> None:
@@ -1634,7 +1686,7 @@ class MyComponent(commands.Component):
 
         self.overlay_socket.send("new_alert_bot", alert_message)
 
-        LOGGER.info(f"New Alert: {alert_message}")
+        LOGGER.info(translation("logger.info.new_alert").format(f"{alert_message}"))
 
     @commands.Component.listener("event_prediction_start")
     async def event_prediction_start(
@@ -1841,7 +1893,7 @@ class MyComponent(commands.Component):
 
         self.overlay_socket.send("new_alert_bot", alert_message)
 
-        LOGGER.info(f"New Alert: {alert_message}")
+        LOGGER.info(translation("logger.info.new_alert").format(f"{alert_message}"))
 
     @commands.Component.listener("event_hype_train_progress")
     async def event_hype_train_progress(
@@ -1879,7 +1931,7 @@ class MyComponent(commands.Component):
 
             self.overlay_socket.send("new_alert_bot", alert_message)
 
-            LOGGER.info(f"New Alert: {alert_message}")
+            LOGGER.info(translation("logger.info.new_alert").format(f"{alert_message}"))
 
     @commands.Component.listener("event_hype_train_end")
     async def event_hype_train_end(self, payload: twitchio.HypeTrainEnd) -> None:
@@ -2066,7 +2118,7 @@ class MyComponent(commands.Component):
 
         self.overlay_socket.send("new_alert_bot", alert_message)
 
-        LOGGER.info(f"New Alert: {alert_message}")
+        LOGGER.info(translation("logger.info.new_alert").format(f"{alert_message}"))
 
     @commands.Component.listener("event_channel_update")
     async def event_channel_update(self, payload: twitchio.ChannelUpdate) -> None:
@@ -2273,7 +2325,7 @@ class MyComponent(commands.Component):
 
             self.overlay_socket.send("new_alert_bot", alert_message)
 
-        LOGGER.info(f"New Alert: {alert_message}")
+        LOGGER.info(translation("logger.info.new_alert").format(f"{alert_message}"))
 
     @commands.Component.listener("event_custom_power_up_redemption_add")
     async def event_custom_power_up_redemption_add(self, payload: twitchio.CustomPowerupRedemptionAdd) -> None:
@@ -2293,6 +2345,8 @@ class MyComponent(commands.Component):
         )  # The input provided by the user, "" if none was given /needed
 
         # While most attributes won't be used, it's always good to have them down for later.
+
+        alert_message = {}
 
         if powerup_title == "Also First":
             color = self.getChatterColor(user.id)
@@ -2396,7 +2450,7 @@ class MyComponent(commands.Component):
 
             self.overlay_socket.send("new_alert_bot", alert_message)
 
-        LOGGER.info(f"New Alert: {alert_message}")
+        LOGGER.info(translation("logger.info.new_alert").format(f"{alert_message}"))
 
 
     @commands.Component.listener("event_ad_break")
