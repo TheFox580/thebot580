@@ -6,11 +6,12 @@ class SocketClient:
 
         @self.client.event
         def connect():
-            print(f"Sucessfully connected to {self.url}")
+            print(f"Sucessfully connected to {self.base_url}")
 
     def connect(self, url: str, transports: list[str] = []):
         self.url = url
-        print(f"Connecting to {self.url}")
+        self.base_url = self.url.split("//")[1].split("?")[0]
+        print(f"Connecting to {self.base_url}")
         if (len(transports) > 0):
             self.client.connect(url=url, transports=transports)
         else:
