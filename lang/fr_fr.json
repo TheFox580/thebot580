@@ -148,7 +148,7 @@
             "fail": "Aucun joueur avec le nom \"{0}\" trouvé."
         },
         "mining": "Cette commande n'existe pas...",
-        "pb": "MCSR Ranked: {0}",
+        "pb": "MCSR Ranked: Ranked -> 21:41.??? / Private Rooms: 19:55.516 | Portal 2 (No SLA): 1:41:25.933 | Portal (Inbounds Legacy): 31:40.530",
         "schedule": {
             "fail": "Aucun stream prévu cette semaine, vous pouvez trouver l'emploi du temps complet ici : https://thefox580.me/schedule",
             "week": {

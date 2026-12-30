@@ -150,7 +150,7 @@
             "fail": "No player with the username \"{0}\" found."
         },
         "mining": "I am trying to mine a full chunk... You can check my progress over at: https://thefox580.me/chunk",
-        "pb": "MCSR Ranked: {0}",
+        "pb": "MCSR Ranked: Ranked -> 21:41.??? / Private Rooms: 19:55.516 | Portal 2 (No SLA): 1:41:25.933 | Portal (Inbounds Legacy): 31:40.530",
         "practice": "I'm currently doing some speedrun practice, aka running the same maps over and over again until I know how to play them! I probably won't be talking a lot during this stream because I need to lock in...",
         "schedule": {
             "fail": "No streams scheduled this week, get the full schedule here: https://thefox580.me/schedule",
