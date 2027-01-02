@@ -109,6 +109,7 @@
         }
     },
     "commands": {
+        "2027": "I'm trying to stream every day* this year, check the progress (and the VODs) at www.thefox580.me/2027.",
         "ad": "This stream is not an ad :3",
         "age": "Fox is {0} old.",
         "ai": "I don't use AI for anything, coding, art, ... I believe anyone can do anything with enough will, make whatever you want by yourself and have fun!",
@@ -118,13 +119,14 @@
         "charity": "No charity work ongoing",
         "clip": {
             "fail": "Failed to create a clip.",
+            "creating": "A clip is already being created, please wait.",
             "success": "Clip created! Link: https://www.twitch.tv/{0}/clip/{1}"
         },
         "color": {
             "fail": "Your color probably is: {0}",
             "success": "Your color is: {0}"
         },
-        "donate": "You can donate to support me here: https://thefox580.me/donate",
+        "donate": "You can donate to support me here: https://www.thefox580.me/donate",
         "elo": {
             "fail": "No player with the username \"{0}\" found.",
             "success": "{0} | Elo: {1} (High/Low: {2}/{3}) | #{4} === Played {5} games | W/D/L {6}/{7}/{8} === PB: {9}:{10}.{11} === {12}% Forfeit Rate."
@@ -149,14 +151,14 @@
         "mcci": {
             "fail": "No player with the username \"{0}\" found."
         },
-        "mining": "I am trying to mine a full chunk... You can check my progress over at: https://thefox580.me/chunk",
+        "mining": "I am trying to mine a full chunk... You can check my progress over at: https://www.thefox580.me/chunk",
         "pb": "MCSR Ranked: Ranked -> 21:41.??? / Private Rooms: 19:55.516 | Portal 2 (No SLA): 1:41:25.933 | Portal (Inbounds Legacy): 31:40.530",
         "practice": "I'm currently doing some speedrun practice, aka running the same maps over and over again until I know how to play them! I probably won't be talking a lot during this stream because I need to lock in...",
         "schedule": {
-            "fail": "No streams scheduled this week, get the full schedule here: https://thefox580.me/schedule",
+            "fail": "No streams scheduled this week, get the full schedule here: https://www.thefox580.me/schedule",
             "week": {
-                "fail": "No other streams scheduled this week, get the full schedule here: https://thefox580.me/schedule",
-                "success": "Next stream: {0}. Game: {1}. Time: {2} {3} at {4}:{5} GMT+2. Get the full week schedule here: https://thefox580.me/schedule/week"
+                "fail": "No other streams scheduled this week, get the full schedule here: https://www.thefox580.me/schedule",
+                "success": "Next stream: {0}. Game: {1}. Time: {2} {3} at {4}:{5} GMT+2. Get the full week schedule here: https://www.thefox580.me/schedule/week"
             }
         },
         "setgame": {

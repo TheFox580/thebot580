@@ -109,6 +109,7 @@
         }
     },
     "commands": {
+      "2027": "J'essaye de stream tout les jours* cette année, viens voir le progrès (et les VODs) à www.thefox580.me/2027.",
         "ad": "Ce stream n'est pas une collaboration commerciale :3",
         "age": "Fox a {0}.",
         "ai": "Je n'utilise jamais d'IA. Je pense que n'importe que peut faire n'importe quoi avec assez de passion, faites ce que vous voulez de vous même et amusez vous !",
@@ -117,6 +118,7 @@
         "charity": "",
         "clip": {
             "fail": "Le clip n'a pas pu être créé.",
+            "creating": "Un clip est déjà en train d'être créer, attends un peut :3",
             "success": "Clip créé! Lien: https://www.twitch.tv/{0}/clip/{1}"
         },
         "color": {
@@ -150,10 +152,10 @@
         "mining": "Cette commande n'existe pas...",
         "pb": "MCSR Ranked: Ranked -> 21:41.??? / Private Rooms: 19:55.516 | Portal 2 (No SLA): 1:41:25.933 | Portal (Inbounds Legacy): 31:40.530",
         "schedule": {
-            "fail": "Aucun stream prévu cette semaine, vous pouvez trouver l'emploi du temps complet ici : https://thefox580.me/schedule",
+            "fail": "Aucun stream prévu cette semaine, vous pouvez trouver l'emploi du temps complet ici : https://www.thefox580.me/schedule",
             "week": {
-                "fail": "Aucun autre stream prévu cette semaine, vous pouvez trouver l'emploi du temps complet ici : https://thefox580.me/schedule",
-                "success": "Prochain stream : {0}. Jeu : {1}. Heure : {2} {3} à {4}:{5} GMT+2. Retrouvez l'emploi du temps de la semaine ici : https://thefox580.me/schedule/week"
+                "fail": "Aucun autre stream prévu cette semaine, vous pouvez trouver l'emploi du temps complet ici : https://www.thefox580.me/schedule",
+                "success": "Prochain stream : {0}. Jeu : {1}. Heure : {2} {3} à {4}:{5} GMT+2. Retrouvez l'emploi du temps de la semaine ici : https://www.thefox580.me/schedule/week"
             }
         },
         "setgame": {
