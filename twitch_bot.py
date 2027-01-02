@@ -7,7 +7,7 @@ import sqlite3
 import emoji
 import uuid
 import os
-from datetime import datetime, timezone
+from datetime import UTC, datetime, timezone
 from threading import Timer
 
 import asqlite
@@ -552,6 +552,10 @@ class MyComponent(commands.Component):
                 subgoal = sub_count_file.readline()
                 sub_count_file.close()
 
+            if len(subgoal.split(" ")) < 2:
+                LOGGER.warning(f"{subgoal} is too small.")
+                return
+
             subgoal = subgoal.split(" ")[1]
 
             self.overlay_socket.send("sub_info_overlay", {"sub_count": subgoal.split("/")[0], "total_sub_count": subgoal.split("/")[1]})
@@ -751,7 +755,7 @@ class MyComponent(commands.Component):
             try:
                 preferences = self.db.getData("twitch_api", "chatter_preferences", {"user_id": user_id})[0]
             except:
-                print("No preferences were found")
+                LOGGER.warning("No preferences were found")
 
             if preferences is not None:
                 voice = preferences["tts_voice"][LANG.split('_')[0]]
@@ -783,11 +787,10 @@ class MyComponent(commands.Component):
 
             # Send Twitch message to Azure to turn into cool audio
             tts_file = tts_manager.text_to_speech(tts_message, voice)
-            print(tts_file)
 
             tts_length = audio_manager.get_audio_length(tts_file)
 
-            print(translation("functions.play_tts_queue.playing_message").format(tts_message))
+            LOGGER.info(translation("functions.play_tts_queue.playing_message").format(tts_message))
             audio_manager.play_audio(tts_file, sleep_during_playback=False, play_using_music=True)
 
             delete_tts_at_end = Timer(tts_length, audio_manager.delete_file, [tts_file], {}) #Delete TTS at the end
@@ -884,7 +887,7 @@ class MyComponent(commands.Component):
         banned_message = False
         command_message = False
 
-        print(
+        LOGGER.info(
             translation("event.message.print").format(payload.broadcaster.display_name, payload.chatter.display_name, payload.text, translation("event.message.from_broadcast") if payload.source_broadcaster is not None else '')
         )
 
@@ -914,7 +917,7 @@ class MyComponent(commands.Component):
                     await payload.broadcaster.add_blocked_term(
                         moderator=BOT_ID, text=word.lower()
                     )
-                    print(translation("event.message.block").format(word))
+                    LOGGER.info(translation("event.message.block").format(word))
                     await self.timeout_user(user=payload.chatter, duration=120, reason="You used a banned term.")
                     banned_message = True
                     return
@@ -982,11 +985,11 @@ class MyComponent(commands.Component):
                     twitchChatMessage, self.chat_emotes_combo[0]
                 ):  # If it is the right emote
                     self.chat_emotes_combo[1] += 1
-                    print(
+                    LOGGER.info(
                         translation("event.message.emote.add").format(self.chat_emotes_combo[0], payload.chatter.display_name, self.chat_emotes_combo[1])
                     )
                 else:
-                    print(
+                    LOGGER.info(
                         translation("event.message.emote.end.print").format(self.chat_emotes_combo[1], self.chat_emotes_combo[0], payload.chatter.display_name)
                     )
                     if self.chat_emotes_combo[1] >= 5:
@@ -1004,7 +1007,7 @@ class MyComponent(commands.Component):
                 ):  # If the message has at least an emote
                     emote: str = self.get_first_emote_in_message(twitchChatMessage)
                     self.chat_emotes_combo = [emote, 1]
-                    print(
+                    LOGGER.info(
                         translation("event.message.emote.start").format(self.chat_emotes_combo[0], payload.chatter.display_name)
                     )
 
@@ -1096,7 +1099,7 @@ class MyComponent(commands.Component):
         if payload.broadcaster.id != OWNER_ID:  # Only play TTS from my chat
             play_audio = False
 
-        if len(twitchChatMessage) > 256:
+        if len(twitchChatMessage) > 255: #Don't play TTS where the message is >= 256 characters
             play_audio = False
 
         blocked_terms: list[str] = []
@@ -1134,7 +1137,7 @@ class MyComponent(commands.Component):
             translation("commands.emotes")
         )
 
-    @commands.group(invoke_fallback=True)
+    @commands.command()
     async def socials(self, ctx: commands.Context) -> None:
         """Group command for our social links.
 
@@ -1144,28 +1147,24 @@ class MyComponent(commands.Component):
             translation("commands.socials.all")
         )
 
-    @socials.command(name="discord")
-    async def socials_discord(self, ctx: commands.Context) -> None:
-        """Sub command of socials that sends only our discord invite.
-
-        !socials discord
+    @commands.command(name="discord")
+    async def discord(self, ctx: commands.Context) -> None:
+        """
+        !discord
         """
         await ctx.reply(translation("commands.socials.discord"))
 
-    @socials.command(name="youtube")
-    async def socials_youtube(self, ctx: commands.Context) -> None:
-        """Sub command of socials that sends only our discord invite.
-
-        !socials discord
+    @commands.command(name="youtube")
+    async def youtube(self, ctx: commands.Context) -> None:
+        """
+        !youtube
         """
         await ctx.reply(translation("commands.socials.youtube"))
 
     @commands.command(aliases=["follow", "followsince"])
     async def followage(self, ctx: commands.Context):
-        print(ctx.chatter)
         if type(ctx.chatter) is twitchio.Chatter:
             follow_info = await ctx.chatter.follow_info()
-            print(follow_info)
             if follow_info is None:
                 await ctx.reply(translation("commands.followage.fail").format(ctx.chatter.display_name))
             else:
@@ -1175,21 +1174,21 @@ class MyComponent(commands.Component):
     @commands.command()
     async def uptime(self, ctx: commands.Context):
         await ctx.reply(
-            translation("commands.uptime").format(self.format_time_since(datetime.now(timezone.utc), self.start_time), self.start_time.strftime('%d/%m/%Y at %H:%M:%S %Z (%A)'))
+            translation("commands.uptime").format(self.format_time_since(datetime.now(UTC), self.start_time), self.start_time.strftime('%d/%m/%Y at %H:%M:%S %Z (%A)'))
         )
 
     @commands.command()
     async def lurk(self, ctx: commands.Context):
-        if ctx.chatter.name not in self.lurkers:
-            self.lurkers.append(ctx.chatter.name)
+        if ctx.chatter.id not in self.lurkers:
+            self.lurkers.append(ctx.chatter.id)
             await ctx.reply(translation("commands.lurk.success").format(ctx.chatter.display_name))
         else:
             await ctx.reply(translation("commands.lurk.fail").format(ctx.chatter.display_name))
 
     @commands.command()
     async def unlurk(self, ctx: commands.Context):
-        if ctx.chatter.name in self.lurkers:
-            self.lurkers.remove(ctx.chatter.name)
+        if ctx.chatter.id in self.lurkers:
+            self.lurkers.remove(ctx.chatter.id)
             await ctx.reply(translation("commands.unlurk.success").format(ctx.chatter.display_name))
         else:
             await ctx.reply(translation("commands.unlurk.fail").format(ctx.chatter.display_name))
@@ -1203,7 +1202,7 @@ class MyComponent(commands.Component):
     @commands.command()
     async def today(self, ctx: commands.Context):
         channelInfo: twitchio.ChannelInfo = await ctx.broadcaster.fetch_channel_info()
-        await ctx.send(channelInfo.title.split("} ")[1])
+        await ctx.send(channelInfo.title.split("] ")[1].split(" | !discord")[0])
 
     @commands.command()
     async def ai(self, ctx: commands.Context):
@@ -1232,17 +1231,6 @@ class MyComponent(commands.Component):
     @commands.command()
     async def subtember(self, ctx: commands.Context):
        await ctx.send(translation("commands.subtember").format(self.format_time_since(datetime.fromtimestamp(1790874000), datetime.now()), ctx.broadcaster.name))
-
-    @commands.command()
-    async def gifs(self, ctx: commands.Context):
-        sub: twitchio.UserSubscription | None = await ctx.chatter.fetch_subscription(broadcaster=OWNER_ID)
-        if sub is not None:
-            if sub.tier != "1000":
-                await ctx.send(translation("commands.gifs.sub.success"))
-                return
-            await ctx.send(translation("commands.gifs.sub.fail"))
-            return
-        await ctx.send(translation("commands.gifs.not_sub"))
 
     @commands.command()
     async def charity(self, ctx: commands.Context):
@@ -1275,12 +1263,6 @@ class MyComponent(commands.Component):
     async def version(self, ctx: commands.Context):
         await ctx.reply(
             translation("commands.version")
-        )
-
-    @commands.command(aliases=["chunk"])
-    async def mining(self, ctx: commands.Context):
-        await ctx.reply(
-            translation("commands.mining")
         )
 
     @commands.command(aliases=["music"])
@@ -1318,10 +1300,10 @@ class MyComponent(commands.Component):
             translation("commands.age").format(self.format_time_since(datetime.now(), datetime.fromtimestamp(1139072400), True))
         )
 
-    @commands.command()
-    async def aoc(self, ctx: commands.Context):
+    @commands.command(name="2027")
+    async def new_year(self, ctx: commands.Context):
         await ctx.send(
-            translation("commands.aoc")
+            translation("commands.2027")
         )
 
     @commands.command()
@@ -1369,7 +1351,7 @@ class MyComponent(commands.Component):
     @commands.command()
     async def clip(self, ctx: commands.Context):
         if self.creating_clip:
-            await ctx.reply(translation("commands.clip.fail"))
+            await ctx.reply(translation("commands.clip.creating"))
             return
 
         self.creating_clip = True
@@ -1394,10 +1376,10 @@ class MyComponent(commands.Component):
 
             found: bool = False
 
-            retries_left = 6 #6*5 = 30 secs
+            retries_left: int = 6 #6*5 = 30 secs
 
             for tries in range(retries_left):
-                await asyncio.sleep(5)
+                await asyncio.sleep(5) # wait 5 secs
 
                 async for clip in ctx.broadcaster.fetch_clips(
                     token_for=self.bot.bot_id
@@ -1503,7 +1485,6 @@ class MyComponent(commands.Component):
     @commands.is_moderator()
     async def setgame(self, ctx: commands.Context, *, content: str) -> None:
         game: twitchio.Game | None = await ctx.bot.fetch_game(name=content)
-        print(game)
         if game is None:
             await ctx.reply(
                 translation("commands.setgame.fail")
@@ -1520,7 +1501,7 @@ class MyComponent(commands.Component):
 
     @commands.Component.listener("event_follow")
     async def event_follow(self, payload: twitchio.ChannelFollow) -> None:
-        print(translation("event.follow.print"))
+        LOGGER.info(translation("event.follow.print"))
         channel = payload.broadcaster
         await channel.send_message(
             sender=BOT_ID,
@@ -1543,7 +1524,7 @@ class MyComponent(commands.Component):
 
     @commands.Component.listener("event_subscription")
     async def event_subscription(self, payload: twitchio.ChannelSubscribe) -> None:
-        print(translation("event.new_sub.print"))
+        LOGGER.info(translation("event.new_sub.print"))
         channel = payload.broadcaster
 
         if not payload.gift:
@@ -1574,7 +1555,7 @@ class MyComponent(commands.Component):
     async def event_subscription_message(
         self, payload: twitchio.ChannelSubscriptionMessage
     ) -> None:
-        print(translation("event.resub.print"))
+        LOGGER.info(translation("event.resub.print"))
         channel = payload.broadcaster
         sub_tier = self.format_tier(payload.tier)
         streak = ""
@@ -1618,7 +1599,7 @@ class MyComponent(commands.Component):
     async def event_subscription_gift(
         self, payload: twitchio.ChannelSubscriptionGift
     ) -> None:
-        print(translation("event.sub_gift.print"))
+        LOGGER.info(translation("event.sub_gift.print"))
         channel = payload.broadcaster
         sub_tier = self.format_tier(payload.tier, True)
         message = ""
@@ -1658,11 +1639,11 @@ class MyComponent(commands.Component):
 
     @commands.Component.listener("event_cheer")
     async def event_cheer(self, payload: twitchio.ChannelCheer) -> None:
-        print(translation("event.cheer.print"))
+        LOGGER.info(translation("event.cheer.print"))
         channel = payload.broadcaster
         message = ""
         display_name = translation("event.cheer.anonymous")
-        if type(payload.user.display_name) is str:
+        if payload.user.display_name is not None:
             display_name = payload.user.display_name
 
         await channel.send_message(
@@ -1704,7 +1685,7 @@ class MyComponent(commands.Component):
     async def event_prediction_start(
         self, payload: twitchio.ChannelPredictionBegin
     ) -> None:
-        print(translation("event.predictions.begin.print"))
+        LOGGER.info(translation("event.predictions.begin.print"))
         channel = payload.broadcaster
         prediction_title = payload.title
         prediction_outcomes = payload.outcomes
@@ -1724,7 +1705,7 @@ class MyComponent(commands.Component):
     async def event_prediction_lock(
         self, payload: twitchio.ChannelPredictionLock
     ) -> None:
-        print(translation("event.predictions.lock.print"))
+        LOGGER.info(translation("event.predictions.lock.print"))
         channel = payload.broadcaster
         prediction_title = payload.title
         prediction_outcomes = payload.outcomes
@@ -1758,7 +1739,7 @@ class MyComponent(commands.Component):
     async def event_prediction_end(
         self, payload: twitchio.ChannelPredictionEnd
     ) -> None:
-        print(translation("event.predictions.end.print"))
+        LOGGER.info(translation("event.predictions.end.print"))
         channel = payload.broadcaster
         prediction_title = payload.title
         if payload.status == "canceled":
@@ -1793,7 +1774,7 @@ class MyComponent(commands.Component):
 
     @commands.Component.listener("event_poll_begin")
     async def event_poll_begin(self, payload: twitchio.ChannelPollBegin) -> None:
-        print(translation("event.poll.begin.print"))
+        LOGGER.info(translation("event.poll.begin.print"))
         channel = payload.broadcaster
         poll_title = payload.title
         poll_choices = payload.choices
@@ -1811,14 +1792,14 @@ class MyComponent(commands.Component):
 
     @commands.Component.listener("event_poll_progress")
     async def event_poll_progress(self, payload: twitchio.ChannelPollBegin) -> None:
-        print(translation("event.poll.progress.print"))
+        LOGGER.info(translation("event.poll.progress.print"))
         channel = payload.broadcaster
         poll_title = payload.title
         poll_choices = payload.choices
 
     @commands.Component.listener("event_poll_end")
     async def event_poll_end(self, payload: twitchio.ChannelPollEnd) -> None:
-        print(translation("event.poll.end.print"))
+        LOGGER.info(translation("event.poll.end.print"))
         channel = payload.broadcaster
         poll_title = payload.title
         poll_choices = payload.choices
@@ -1840,7 +1821,7 @@ class MyComponent(commands.Component):
     @commands.Component.listener("event_stream_online")
     async def event_stream_online(self, payload: twitchio.StreamOnline) -> None:
         # Event dispatched when a user goes live from the subscription we made above...
-        print(translation("event.stream.online.print"))
+        LOGGER.info(translation("event.stream.online.print"))
 
         # Keep in mind we are assuming this is for ourselves
         # others may not want your bot randomly sending messages...
@@ -1853,7 +1834,7 @@ class MyComponent(commands.Component):
     @commands.Component.listener("event_stream_offline")
     async def event_stream_offline(self, payload: twitchio.StreamOffline) -> None:
         # Event dispatched when a user goes live from the subscription we made above...
-        print(translation("event.stream.offline.print"))
+        LOGGER.info(translation("event.stream.offline.print"))
 
         # Keep in mind we are assuming this is for ourselves
         # others may not want your bot randomly sending messages...
@@ -1874,7 +1855,7 @@ class MyComponent(commands.Component):
 
     @commands.Component.listener("event_hype_train")
     async def event_hype_train(self, payload: twitchio.HypeTrainBegin) -> None:
-        print(translation("event.hype_train.begin.print"))
+        LOGGER.info(translation("event.hype_train.begin.print"))
         channel = payload.broadcaster
         train_level = payload.level
         self.hype_train_level = train_level
@@ -1911,7 +1892,7 @@ class MyComponent(commands.Component):
     async def event_hype_train_progress(
         self, payload: twitchio.HypeTrainProgress
     ) -> None:
-        print(translation("event.hype_train.progress.print"))
+        LOGGER.info(translation("event.hype_train.progress.print"))
         channel = payload.broadcaster
         train_level = payload.level
         if train_level > self.hype_train_level:
@@ -1947,7 +1928,7 @@ class MyComponent(commands.Component):
 
     @commands.Component.listener("event_hype_train_end")
     async def event_hype_train_end(self, payload: twitchio.HypeTrainEnd) -> None:
-        print(translation("event.hype_train.end.print"))
+        LOGGER.info(translation("event.hype_train.end.print"))
         channel = payload.broadcaster
         train_level = payload.level
         self.hype_train_level = -1
@@ -1970,7 +1951,7 @@ class MyComponent(commands.Component):
     async def event_shared_chat_begin(
         self, payload: twitchio.SharedChatSessionBegin
     ) -> None:
-        print(translation("event.shared_chat.begin.print"))
+        LOGGER.info(translation("event.shared_chat.begin.print"))
         self.shared_chat = True
         if False:
             channel = payload.broadcaster
@@ -1993,7 +1974,7 @@ class MyComponent(commands.Component):
     async def event_shared_chat_update(
         self, payload: twitchio.SharedChatSessionUpdate
     ) -> None:
-        print(translation("event.shared_chat.update.print"))
+        LOGGER.info(translation("event.shared_chat.update.print"))
         if False:
             channel = payload.broadcaster
             host = payload.host
@@ -2029,7 +2010,7 @@ class MyComponent(commands.Component):
     async def event_shared_chat_end(
         self, payload: twitchio.SharedChatSessionEnd
     ) -> None:
-        print(translation("event.shared_chat.end.print"))
+        LOGGER.info(translation("event.shared_chat.end.print"))
         self.shared_chat = False
         if False:
             channel = payload.broadcaster
@@ -2042,7 +2023,7 @@ class MyComponent(commands.Component):
 
     @commands.Component.listener()
     async def event_goal_begin(self, payload: twitchio.GoalBegin) -> None:
-        print(translation("event.goal.begin.print"))
+        LOGGER.info(translation("event.goal.begin.print"))
         channel = payload.broadcaster
         goal_name = payload.description
         goal_amount = payload.current_amount
@@ -2064,7 +2045,7 @@ class MyComponent(commands.Component):
 
     @commands.Component.listener("event_goal_progress")
     async def event_goal_progress(self, payload: twitchio.GoalProgress) -> None:
-        print(translation("event.goal.progress.print"))
+        LOGGER.info(translation("event.goal.progress.print"))
         channel = payload.broadcaster
         goal_name = payload.description
         goal_amount = payload.current_amount
@@ -2086,7 +2067,7 @@ class MyComponent(commands.Component):
 
     @commands.Component.listener("event_goal_end")
     async def event_goal_end(self, payload: twitchio.GoalEnd) -> None:
-        print(translation("event.goal.end.print"))
+        LOGGER.info(translation("event.goal.end.print"))
         channel = payload.broadcaster
         goal_name = payload.description
         goal_end_amount = payload.target_amount
@@ -2107,7 +2088,7 @@ class MyComponent(commands.Component):
 
     @commands.Component.listener()
     async def event_raid(self, payload: twitchio.ChannelRaid) -> None:
-        print(translation("event.raid.print"))
+        LOGGER.info(translation("event.raid.print"))
         channel = payload.to_broadcaster
         raider = payload.from_broadcaster
         await channel.send_message(
@@ -2134,7 +2115,7 @@ class MyComponent(commands.Component):
 
     @commands.Component.listener("event_channel_update")
     async def event_channel_update(self, payload: twitchio.ChannelUpdate) -> None:
-        print(translation("event.channel_update.print"))
+        LOGGER.info(translation("event.channel_update.print"))
         channel = payload.broadcaster
         category = payload.category_name
         title = payload.title
@@ -2145,7 +2126,7 @@ class MyComponent(commands.Component):
 
     @commands.Component.listener("event_shoutout_create")
     async def event_shoutout_create(self, payload: twitchio.ShoutoutCreate) -> None:
-        print(translation("event.shoutout.create.print"))
+        LOGGER.info(translation("event.shoutout.create.print"))
         channel = payload.broadcaster
         shoutout_receiver = payload.to_broadcaster
         channel_info = await shoutout_receiver.fetch_channel_info()
@@ -2165,7 +2146,7 @@ class MyComponent(commands.Component):
     async def event_automatic_redemption_add(
         self, payload: twitchio.ChannelPointsAutoRedeemAdd
     ) -> None:
-        print(translation("event.auto_channel_points.print"))
+        LOGGER.info(translation("event.auto_channel_points.print"))
         # channel = payload.broadcaster  # The channel it happened on
         # user = payload.user  # The user who redeemed this reward
         reward = payload.reward  # The reward object
@@ -2187,7 +2168,7 @@ class MyComponent(commands.Component):
     async def event_custom_redemption_add(
         self, payload: twitchio.ChannelPointsRedemptionAdd
     ) -> None:
-        print(translation("event.channel_points.print"))
+        LOGGER.info(translation("event.channel_points.print"))
         channel = payload.broadcaster  # The channel it happened on
         user = payload.user  # The user who redeemed this reward
         reward = payload.reward  # The reward object
@@ -2257,7 +2238,7 @@ class MyComponent(commands.Component):
                     to_user=user,
                     message=f'The user "{user_input}" does not exist. Please try again with a correct username only.',
                 )
-                print(
+                LOGGER.warn(
                     f'{user.display_name} tried to timeout "{user_input}", but this User ID doesn\'t exist. Warned them in whisper with account "TheFox580"'
                 )
 
@@ -2341,7 +2322,7 @@ class MyComponent(commands.Component):
 
     @commands.Component.listener("event_custom_power_up_redemption_add")
     async def event_custom_power_up_redemption_add(self, payload: twitchio.CustomPowerupRedemptionAdd) -> None:
-        print(translation("event.powerups.print"))
+        LOGGER.info(translation("event.powerups.print"))
         channel = payload.broadcaster  # The channel it happened on
         user = payload.user  # The user who redeemed this powerup
         powerup = payload.custom_powerup  # The powerup object
@@ -2467,7 +2448,7 @@ class MyComponent(commands.Component):
 
     @commands.Component.listener("event_ad_break")
     async def event_ad_break(self, payload: twitchio.ChannelAdBreakBegin) -> None:
-        print("Received event : Ad Break Starts")
+        LOGGER.info("Received event : Ad Break Starts")
         channel = payload.broadcaster
         started_at = payload.started_at
         duration = self.roundToNNearest(payload.duration, 15)
@@ -2482,7 +2463,7 @@ class MyComponent(commands.Component):
 
     @commands.Component.listener("event_chat_notification")
     async def event_chat_notification(self, payload: twitchio.ChatNotification) -> None:
-        print(translation("event.chat_notification.print"))
+        LOGGER.info(translation("event.chat_notification.print"))
         channel = payload.broadcaster
         user = payload.chatter
         type = payload.notice_type
